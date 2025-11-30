@@ -1,70 +1,187 @@
-# Getting Started with Create React App
+# Weight & Training Tracker
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Aplikasi web untuk mencatat dan memantau perkembangan olahraga serta berat badan pengguna. Dibangun dengan React dan Firebase.
 
-## Available Scripts
+## Fitur Utama
 
-In the project directory, you can run:
+- ✅ **Pencatatan Berat Badan Harian** - Catat berat badan setiap hari
+- ✅ **Catatan Aktivitas Olahraga** - Jogging, Push-up, Sit-up, Gym, dll
+- ✅ **Target Berat Badan** - Set target dan lihat progress
+- ✅ **Dashboard Statistik** - Grafik perubahan berat badan dan ringkasan aktivitas
+- ✅ **Progress Bar** - Visualisasi progress menuju target
+- ✅ **Riwayat Aktivitas** - Lihat semua catatan olahraga dan berat badan
 
-### `npm start`
+## Teknologi
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **Frontend**: React 19
+- **Backend**: Firebase (Authentication & Firestore)
+- **Charts**: Chart.js dengan react-chartjs-2
+- **Routing**: React Router DOM
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Setup & Instalasi
 
-### `npm test`
+### 1. Install Dependencies
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+npm install
+```
 
-### `npm run build`
+Atau jika ada masalah dengan PowerShell execution policy:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+npm install react-router-dom firebase chart.js react-chartjs-2
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### 2. Setup Firebase
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+1. Buat project baru di [Firebase Console](https://console.firebase.google.com/)
+2. Enable **Authentication** dengan metode **Email/Password**
+3. Buat **Firestore Database** (mode: Production atau Test)
+4. Copy konfigurasi Firebase Anda
+5. Buka `src/firebase/config.js` dan ganti dengan konfigurasi Anda:
 
-### `npm run eject`
+```javascript
+const firebaseConfig = {
+  apiKey: "your-api-key",
+  authDomain: "your-project.firebaseapp.com",
+  projectId: "your-project-id",
+  storageBucket: "your-project.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "your-app-id"
+};
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### 3. Firestore Security Rules
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Set security rules di Firebase Console > Firestore Database > Rules:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users collection - users can only read/write their own data
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Weights collection - users can only read/write their own data
+    match /weights/{weightId} {
+      allow read, write: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+    }
+    
+    // Exercises collection - users can only read/write their own data
+    match /exercises/{exerciseId} {
+      allow read, write: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+    }
+  }
+}
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+### 4. Firestore Indexes
 
-## Learn More
+Firestore akan meminta Anda membuat index untuk query yang menggunakan `orderBy`. Ikuti link yang muncul di console browser untuk membuat index otomatis, atau buat manual di Firebase Console > Firestore Database > Indexes.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Index yang diperlukan:
+- Collection: `weights`
+  - Fields: `userId` (Ascending), `date` (Descending)
+  
+- Collection: `exercises`
+  - Fields: `userId` (Ascending), `date` (Descending)
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### 5. Jalankan Aplikasi
 
-### Code Splitting
+```bash
+npm start
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+Aplikasi akan berjalan di `http://localhost:3000`
 
-### Analyzing the Bundle Size
+## Struktur Aplikasi
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+```
+src/
+├── components/          # Komponen reusable
+│   ├── PrivateRoute.js
+│   ├── ProgressBar.js
+│   ├── StatsCard.js
+│   └── WeightChart.js
+├── context/            # React Context
+│   └── AuthContext.js
+├── firebase/           # Firebase configuration
+│   └── config.js
+├── pages/              # Halaman aplikasi
+│   ├── Dashboard.js
+│   ├── History.js
+│   ├── Input.js
+│   ├── Login.js
+│   ├── ProfileSetup.js
+│   └── Register.js
+├── App.js              # Main app component dengan routing
+└── index.js            # Entry point
+```
 
-### Making a Progressive Web App
+## Alur Aplikasi
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+1. **Registrasi/Login** - Buat akun atau login
+2. **Setup Profil** - Isi tinggi, berat awal, dan target berat badan
+3. **Dashboard** - Lihat statistik, grafik, dan progress
+4. **Input Data** - Tambah berat badan atau aktivitas olahraga
+5. **History** - Lihat riwayat semua aktivitas
 
-### Advanced Configuration
+## Fitur Detail
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+### Pencatatan Berat Badan
+- Input berat badan dalam kg
+- Otomatis tersimpan dengan timestamp
+- Tampil di grafik dan dashboard
 
-### Deployment
+### Pencatatan Olahraga
+- Berbagai jenis olahraga: Jogging, Push-up, Sit-up, Gym, Cycling, Swimming, Yoga
+- Durasi untuk olahraga kardio (menit)
+- Repetisi untuk olahraga kekuatan (reps)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+### Dashboard
+- Statistik ringkas (berat saat ini, target, total latihan)
+- Progress bar menuju target berat badan
+- Grafik tren berat badan 30 hari terakhir
 
-### `npm run build` fails to minify
+### History
+- Filter berdasarkan: All, Weights, atau Exercises
+- Tampilan kronologis semua aktivitas
+- Informasi lengkap setiap entry
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## Development
+
+### Build untuk Production
+
+```bash
+npm run build
+```
+
+### Deploy
+
+Aplikasi bisa di-deploy ke:
+- **Vercel** (recommended untuk React)
+- **Netlify**
+- **Firebase Hosting**
+
+Untuk Firebase Hosting:
+```bash
+npm install -g firebase-tools
+firebase login
+firebase init hosting
+firebase deploy
+```
+
+## Catatan Penting
+
+- Pastikan Firebase Authentication dan Firestore sudah diaktifkan
+- Set security rules dengan benar untuk keamanan data
+- Buat index yang diperlukan untuk query Firestore
+- Ganti konfigurasi Firebase di `src/firebase/config.js`
+
+## License
+
+MIT
